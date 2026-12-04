@@ -1,4 +1,4 @@
-# rwpark99 수정판 변경 사항 (1.2.0-rw4)
+# rwpark99 수정판 변경 사항 (1.2.0-rw5)
 
 이 저장소는 [chaotic-ground/teogeul](https://github.com/chaotic-ground/teogeul) v1.2.0
 (Apache License 2.0)을 기반으로 한 수정판입니다. 원저작자 표기와 LICENSE는 그대로 유지합니다.
@@ -51,3 +51,12 @@ Microsoft SwiftKey 등 목록의 다음 항목으로 넘어가던 문제를 고�
   3. `switchToNextInputMethod(false)`
 - 설정 "물리 키보드가 없으면 이전 입력기로 전환"은 기본 꺼짐. 이 기능을 쓰려면 켜야 합니다.
 - 단위 테스트: `ImeSwitchHelperTest.kt`
+
+## 1.2.0-rw5
+
+설정 목록에서 항목을 누르지 않아도 현재 값이 보이게 했습니다 (`ui/Preferences.kt`).
+
+- 목록/선택 항목(한글·영문 배열, 시작 언어 모드 등): 설명 아래에 강조색으로 "현재: 세벌식 390" 형식 표시, 바꾸면 바로 갱신
+- 숫자 항목(모아치기 지연): "현재: 100"
+- 하드웨어 키 매핑: 헤더에 "현재: KANA → 한영 키"처럼 매핑 요약 표시
+- 체크박스 항목: 체크 표시와 함께 "현재: 켬/끔" 표시

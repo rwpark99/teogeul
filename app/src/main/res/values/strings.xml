@@ -85,6 +85,10 @@
 	<string name="preference_system_debug_keycode_summary">키를 누를 때마다 키코드, 스캔코드, 메타 상태를 화면 아래에 잠깐 표시합니다. 한/영 키가 어떤 코드로 들어오는지 확인할 때 켜세요.</string>
 
 	<string name="preference_version_label">버전 %1$s</string>
+	<string name="preference_current_value">현재: %1$s</string>
+	<string name="preference_current_on">켬</string>
+	<string name="preference_current_off">끔</string>
+	<string name="preference_current_none">없음</string>
 
 	<!-- About -->
 	<string name="preference_aboutime_menu">IME 정보</string>

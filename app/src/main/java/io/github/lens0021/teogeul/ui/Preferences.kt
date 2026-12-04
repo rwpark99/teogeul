@@ -29,6 +29,29 @@ import io.github.lens0021.teogeul.model.KeyStroke
 import io.github.lens0021.teogeul.model.VirtualKeyAction
 
 // Utility
+
+fun formatKeyCode(keyCode: Int): String {
+    val raw = KeyEvent.keyCodeToString(keyCode)
+    return if (raw.startsWith("KEYCODE_")) raw.removePrefix("KEYCODE_") else raw
+}
+
+@Composable
+fun CurrentValueText(
+    value: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    Text(
+        text = stringResource(R.string.preference_current_value, value),
+        style = MaterialTheme.typography.bodyMedium,
+        color =
+            MaterialTheme.colorScheme.primary.copy(
+                alpha = if (enabled) 1f else 0.38f,
+            ),
+        modifier = modifier,
+    )
+}
+
 @Composable
 fun stringArrayResource(
     @ArrayRes id: Int,
@@ -58,6 +81,7 @@ fun PreferenceItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     summary: String? = null,
+    currentValue: String? = null,
     enabled: Boolean = true,
 ) {
     Surface(
@@ -86,6 +110,10 @@ fun PreferenceItem(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            if (currentValue != null) {
+                Spacer(modifier = Modifier.height(4.dp))
+                CurrentValueText(value = currentValue, enabled = enabled)
             }
         }
     }
@@ -129,6 +157,18 @@ fun CheckboxPreference(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                Spacer(modifier = Modifier.height(4.dp))
+                CurrentValueText(
+                    value =
+                        stringResource(
+                            if (checked) {
+                                R.string.preference_current_on
+                            } else {
+                                R.string.preference_current_off
+                            },
+                        ),
+                    enabled = enabled,
+                )
             }
             Checkbox(
                 checked = checked,
@@ -152,11 +192,12 @@ fun ListPreference(
 ) {
     var showDialog by remember { mutableStateOf(false) }
 
-    val displaySummary = summary ?: entries.getOrNull(entryValues.indexOf(selectedValue)) ?: ""
+    val selectedLabel = entries.getOrNull(entryValues.indexOf(selectedValue)) ?: selectedValue
 
     PreferenceItem(
         title = title,
-        summary = displaySummary,
+        summary = summary,
+        currentValue = selectedLabel,
         onClick = { showDialog = true },
         enabled = enabled,
         modifier = modifier,
@@ -241,6 +282,7 @@ fun IntEditTextPreference(
     PreferenceItem(
         title = title,
         summary = summary,
+        currentValue = value.toString(),
         onClick = { showDialog = true },
         enabled = enabled,
         modifier = modifier,
@@ -294,9 +336,13 @@ fun KeystrokePreference(
 ) {
     var showDialog by remember { mutableStateOf(false) }
 
+    val currentLabel =
+        keystrokeValue.toIntOrNull()?.let { formatKeyCode(it) } ?: keystrokeValue
+
     PreferenceItem(
         title = title,
         summary = summary,
+        currentValue = currentLabel,
         onClick = { showDialog = true },
         modifier = modifier,
     )
@@ -448,6 +494,17 @@ fun KeyMappingsPreference(
                             },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    CurrentValueText(
+                        value =
+                            if (mappings.isEmpty()) {
+                                stringResource(R.string.preference_current_none)
+                            } else {
+                                mappings.joinToString(", ") { mapping ->
+                                    "${formatKeyCode(mapping.physicalKey)} → ${VirtualKeyAction.getDisplayName(mapping.virtualAction, context)}"
+                                }
+                            },
                     )
                 }
                 TextButton(
