@@ -4,6 +4,8 @@ import android.content.Context
 import android.inputmethodservice.InputMethodService
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
+import android.widget.Toast
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
@@ -11,7 +13,6 @@ import android.view.inputmethod.InputMethodManager
 import io.github.lens0021.teogeul.config.SettingsDefaults
 import io.github.lens0021.teogeul.config.SettingsRepository
 import io.github.lens0021.teogeul.config.SettingsSnapshot
-import io.github.lens0021.teogeul.config.SettingsValues
 import io.github.lens0021.teogeul.config.settingsDataStore
 import io.github.lens0021.teogeul.input.CommitComposingTextEvent
 import io.github.lens0021.teogeul.input.InputEventBus
@@ -19,6 +20,8 @@ import io.github.lens0021.teogeul.input.InputKeyEvent
 import io.github.lens0021.teogeul.input.InputTimeoutEvent
 import io.github.lens0021.teogeul.input.KeyEventHandler
 import io.github.lens0021.teogeul.input.KeyUpEvent
+import io.github.lens0021.teogeul.input.LanguageToggle
+import io.github.lens0021.teogeul.input.LanguageToggleOptions
 import io.github.lens0021.teogeul.input.LayoutConverter
 import io.github.lens0021.teogeul.korean.EngineMode
 import io.github.lens0021.teogeul.korean.HangulEngine
@@ -72,6 +75,10 @@ class IMEService() :
     var hardwareLangKey: KeyStroke? = null // deprecated
     var keyMappings: KeyMappings = KeyMappings.EMPTY
     private var skipNextWindowHiddenSwitch: Boolean = false
+    var languageToggleOptions: LanguageToggleOptions = LanguageToggleOptions()
+    var autoSwitchImeEnabled: Boolean = false
+    var debugKeycodeEnabled: Boolean = false
+    private var debugToast: Toast? = null
 
     private val layoutConverter = LayoutConverter()
     private val keyEventHandler by lazy {
@@ -96,10 +103,12 @@ class IMEService() :
                 val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
                 imm.showInputMethodPicker()
             },
+            languageToggleOptionsProvider = { languageToggleOptions },
         )
     }
 
     private val eventScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var eventJob: Job? = null
     private val settingsRepository by lazy { SettingsRepository(applicationContext.settingsDataStore) }
 
@@ -115,6 +124,11 @@ class IMEService() :
 
     override fun onCreate() {
         super.onCreate()
+        // 서비스가 다시 만들어져도 마지막 한/영 상태를 이어 갑니다.
+        currentLanguage =
+            LanguageToggle.restoreLanguage(
+                runCatching { runBlocking { settingsRepository.snapshot() }.lastLanguage }.getOrNull(),
+            )
         eventJob =
             eventScope.launch {
                 InputEventBus.events.collect { event ->
@@ -198,6 +212,13 @@ class IMEService() :
         if (resetLanguage) {
             applyStartLanguage(snapshot.systemStartHangulMode)
         }
+        languageToggleOptions =
+            LanguageToggleOptions(
+                shiftSpaceToggle = snapshot.systemShiftSpaceToggle,
+                rightAltToggle = snapshot.systemRightAltToggle,
+            )
+        autoSwitchImeEnabled = snapshot.systemAutoSwitchIme
+        debugKeycodeEnabled = snapshot.systemDebugKeycode
         hardwareLangKey = KeyStroke.parse(snapshot.systemHardwareLangKeyStroke) // deprecated
         keyMappings = KeyMappings.parse(snapshot.systemKeyMappings)
 
@@ -214,15 +235,7 @@ class IMEService() :
     }
 
     private fun applyStartLanguage(mode: String) {
-        currentLanguage =
-            when (mode) {
-                SettingsValues.START_HANGUL_MODE_START_HANGUL -> EngineMode.LANG_KO
-                SettingsValues.START_HANGUL_MODE_START_ENGLISH -> EngineMode.LANG_EN
-                "new_input",
-                "always",
-                -> EngineMode.LANG_KO
-                else -> currentLanguage
-            }
+        currentLanguage = LanguageToggle.startLanguage(mode, currentLanguage)
     }
 
     private fun applyEngineMode(mode: EngineMode) {
@@ -259,13 +272,27 @@ class IMEService() :
     }
 
     private fun toggleLanguage() {
-        currentLanguage =
-            if (currentLanguage == EngineMode.LANG_EN) {
-                EngineMode.LANG_KO
-            } else {
-                EngineMode.LANG_EN
-            }
+        currentLanguage = LanguageToggle.toggled(currentLanguage)
         applyPreferences()
+        saveLastLanguage(currentLanguage)
+    }
+
+    private fun saveLastLanguage(language: Int) {
+        ioScope.launch {
+            runCatching { settingsRepository.saveLastLanguage(language) }
+        }
+    }
+
+    private fun showKeyDebug(event: KeyEvent) {
+        if (!debugKeycodeEnabled) return
+        val action = if (event.action == KeyEvent.ACTION_DOWN) "down" else "up"
+        val text =
+            "${KeyEvent.keyCodeToString(event.keyCode)} (${event.keyCode}) $action\n" +
+                "scan=${event.scanCode} meta=0x${Integer.toHexString(event.metaState)} " +
+                "repeat=${event.repeatCount} dev=${event.deviceId}"
+        Log.i("TeogeulKey", text.replace("\n", " "))
+        debugToast?.cancel()
+        debugToast = Toast.makeText(applicationContext, text, Toast.LENGTH_SHORT).also { it.show() }
     }
 
     override fun hideWindow() {
@@ -278,12 +305,21 @@ class IMEService() :
         super.onDestroy()
         eventJob?.cancel()
         eventScope.cancel()
+        ioScope.cancel()
     }
 
     override fun onKeyUp(
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
+        showKeyDebug(event)
+        // 한/영 키는 키업도 항상 소비해 시스템에서 다시 처리(이중 전환)되지 않게 합니다.
+        if (LanguageToggle.isToggleKeyUp(keyCode, languageToggleOptions) &&
+            keyEventHandlerMappedNothing(keyCode)
+        ) {
+            consumeDownEvent = false
+            return true
+        }
         if (!consumeDownEvent) {
             return super.onKeyUp(keyCode, event)
         }
@@ -295,6 +331,7 @@ class IMEService() :
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
+        showKeyDebug(event)
         startTimeoutIfNeeded()
         val inputKeyEvent = InputKeyEvent(event)
         InputEventBus.emitBlocking(inputKeyEvent)
@@ -315,7 +352,7 @@ class IMEService() :
             skipNextWindowHiddenSwitch = false
             return
         }
-        if (!isHardwareKeyboardActive()) {
+        if (autoSwitchImeEnabled && !isHardwareKeyboardActive()) {
             switchToPreviousInputMethod()
         }
     }
@@ -353,7 +390,12 @@ class IMEService() :
         }
     }
 
+    private fun keyEventHandlerMappedNothing(keyCode: Int): Boolean = keyMappings.mappings.none { it.physicalKey == keyCode }
+
     private fun handleNoHardwareOnStart() {
+        if (!autoSwitchImeEnabled) {
+            return
+        }
         if (isHardwareKeyboardActive()) {
             return
         }

@@ -74,6 +74,15 @@
 	<string name="preference_system_start_hangul_mode_keep_last">마지막 언어 유지(기본값)</string>
 	<string name="preference_system_start_hangul_mode_start_english">항상 영어로 초기화</string>
 
+	<string name="preference_system_shift_space_toggle_title">Shift+Space로 한/영 전환</string>
+	<string name="preference_system_shift_space_toggle_summary">Shift+스페이스를 누르면 한/영을 전환합니다(삼성 키보드와 같은 방식). 한/영 키(LANGUAGE_SWITCH, KANA, HENKAN, MUHENKAN, EISU, KATAKANA_HIRAGANA)는 항상 한/영 전환으로 처리합니다.</string>
+	<string name="preference_system_right_alt_toggle_title">오른쪽 Alt로 한/영 전환</string>
+	<string name="preference_system_right_alt_toggle_summary">한/영 키가 오른쪽 Alt로 들어오는 키보드에서 켜세요. 켜면 오른쪽 Alt를 다른 단축키 용도로 쓸 수 없습니다.</string>
+	<string name="preference_system_auto_switch_ime_title">물리 키보드가 없으면 다른 입력기로 자동 전환</string>
+	<string name="preference_system_auto_switch_ime_summary">물리 키보드가 연결되지 않았다고 판단되면 이전 입력기로 자동 전환합니다. 블루투스 키보드에서 판정이 흔들려 입력기가 바뀌는 문제가 있으면 끄세요(기본값: 끔).</string>
+	<string name="preference_system_debug_keycode_title">키 코드 표시(디버그)</string>
+	<string name="preference_system_debug_keycode_summary">키를 누를 때마다 키코드, 스캔코드, 메타 상태를 화면 아래에 잠깐 표시합니다. 한/영 키가 어떤 코드로 들어오는지 확인할 때 켜세요.</string>
+
 	<!-- About -->
 	<string name="preference_aboutime_menu">IME 정보</string>
 	<string name="preference_about_license">라이센스</string>

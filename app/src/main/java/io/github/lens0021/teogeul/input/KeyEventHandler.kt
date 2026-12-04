@@ -25,6 +25,7 @@ class KeyEventHandler(
     private val markInput: () -> Unit,
     private val sendKeyEvent: (KeyEvent) -> Unit,
     private val openIMEPicker: () -> Unit,
+    private val languageToggleOptionsProvider: () -> LanguageToggleOptions = { LanguageToggleOptions() },
 ) {
     companion object {
         val SHIFT_CONVERT =
@@ -72,8 +73,25 @@ class KeyEventHandler(
         val hangulEngine = hangulEngineProvider()
         val key = ev.keyCode
 
+        val toggleOptions = languageToggleOptionsProvider()
+        val mappedAction = keyMappingsProvider().mappings.firstOrNull { it.physicalKey == key }?.virtualAction
+
+        // 한/영 전환 키: 사용자 매핑이 없으면 직접 처리하고 이벤트를 소비합니다.
+        // (시스템으로 넘기면 기기에 따라 한 번만 전환되고 이후 동작하지 않는 문제가 있음)
+        if (mappedAction == null && LanguageToggle.isToggleKey(key, ev.metaState, toggleOptions)) {
+            if (ev.repeatCount == 0) {
+                resetCharComposition()
+                toggleLanguage()
+            }
+            return true
+        }
+
         // Modifier keys should not break composition
         if (isModifierKey(key)) {
+            // 사용자가 수식키(예: 오른쪽 Alt)에 명시적으로 동작을 매핑했다면 처리합니다.
+            if (mappedAction != null) {
+                return handleMappedAction(ev, mappedAction)
+            }
             return false
         }
 
@@ -90,40 +108,9 @@ class KeyEventHandler(
             return false
         }
 
-        // Language switch key is not handled by IME - let system handle it
-        if (key == KeyEvent.KEYCODE_LANGUAGE_SWITCH) {
-            resetCharComposition()
-            return false
-        }
-
         // Handle custom key mappings
-        val action = keyMappingsProvider().mappings.firstOrNull { it.physicalKey == key }?.virtualAction
-        if (action != null) {
-            resetCharComposition()
-            when (action) {
-                is VirtualKeyAction.ToggleLanguage -> {
-                    toggleLanguage()
-                }
-                is VirtualKeyAction.SendKeyEvent -> {
-                    // Create a new KeyEvent with the mapped key code
-                    val newEvent =
-                        KeyEvent(
-                            ev.downTime,
-                            ev.eventTime,
-                            ev.action,
-                            action.keyCode,
-                            ev.repeatCount,
-                            0, // metaState = 0 (no modifiers)
-                            ev.deviceId,
-                            ev.scanCode,
-                        )
-                    sendKeyEvent(newEvent)
-                }
-                is VirtualKeyAction.OpenIMEPicker -> {
-                    openIMEPicker()
-                }
-            }
-            return true
+        if (mappedAction != null) {
+            return handleMappedAction(ev, mappedAction)
         }
 
         // Handle custom language key combination (deprecated, for backward compatibility)
@@ -175,6 +162,41 @@ class KeyEventHandler(
         }
 
         return false
+    }
+
+    private fun handleMappedAction(
+        ev: KeyEvent,
+        action: VirtualKeyAction,
+    ): Boolean {
+        resetCharComposition()
+        when (action) {
+            is VirtualKeyAction.ToggleLanguage -> {
+                if (ev.repeatCount == 0) {
+                    toggleLanguage()
+                }
+            }
+            is VirtualKeyAction.SendKeyEvent -> {
+                // Create a new KeyEvent with the mapped key code
+                val newEvent =
+                    KeyEvent(
+                        ev.downTime,
+                        ev.eventTime,
+                        ev.action,
+                        action.keyCode,
+                        ev.repeatCount,
+                        0, // metaState = 0 (no modifiers)
+                        ev.deviceId,
+                        ev.scanCode,
+                    )
+                sendKeyEvent(newEvent)
+            }
+            is VirtualKeyAction.OpenIMEPicker -> {
+                if (ev.repeatCount == 0) {
+                    openIMEPicker()
+                }
+            }
+        }
+        return true
     }
 
     private fun inputChar(

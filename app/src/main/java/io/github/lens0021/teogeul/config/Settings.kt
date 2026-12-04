@@ -6,7 +6,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 
 object SettingsDefaults {
-    const val HARDWARE_HANGUL_LAYOUT = "keyboard_sebul_391"
+    const val HARDWARE_HANGUL_LAYOUT = "keyboard_sebul_390"
     const val HARDWARE_ALPHABET_LAYOUT = "keyboard_alphabet_qwerty"
     const val HARDWARE_USE_MOACHIGI = true
     const val HARDWARE_FULL_MOACHIGI = true
@@ -16,6 +16,10 @@ object SettingsDefaults {
     const val SYSTEM_START_HANGUL_MODE = SettingsValues.START_HANGUL_MODE_KEEP_LAST
     const val SYSTEM_HARDWARE_LANG_KEY_STROKE = "218" // KeyEvent.KEYCODE_KANA (deprecated)
     const val SYSTEM_KEY_MAPPINGS = "218|toggle_language" // KANA key -> Toggle Language
+    const val SYSTEM_SHIFT_SPACE_TOGGLE = true
+    const val SYSTEM_RIGHT_ALT_TOGGLE = false
+    const val SYSTEM_AUTO_SWITCH_IME = false
+    const val SYSTEM_DEBUG_KEYCODE = false
 }
 
 object SettingsValues {
@@ -35,6 +39,11 @@ object SettingsKeys {
     val systemStartHangulMode = stringPreferencesKey("system_start_hangul_mode")
     val systemHardwareLangKeyStroke = stringPreferencesKey("system_hardware_lang_key_stroke") // deprecated
     val systemKeyMappings = stringPreferencesKey("system_key_mappings")
+    val systemShiftSpaceToggle = booleanPreferencesKey("system_shift_space_toggle")
+    val systemRightAltToggle = booleanPreferencesKey("system_right_alt_toggle")
+    val systemAutoSwitchIme = booleanPreferencesKey("system_auto_switch_ime")
+    val systemDebugKeycode = booleanPreferencesKey("system_debug_keycode")
+    val lastLanguage = intPreferencesKey("last_language")
 }
 
 data class SettingsSnapshot(
@@ -48,4 +57,9 @@ data class SettingsSnapshot(
     val systemStartHangulMode: String,
     val systemHardwareLangKeyStroke: String, // deprecated
     val systemKeyMappings: String,
+    val systemShiftSpaceToggle: Boolean = SettingsDefaults.SYSTEM_SHIFT_SPACE_TOGGLE,
+    val systemRightAltToggle: Boolean = SettingsDefaults.SYSTEM_RIGHT_ALT_TOGGLE,
+    val systemAutoSwitchIme: Boolean = SettingsDefaults.SYSTEM_AUTO_SWITCH_IME,
+    val systemDebugKeycode: Boolean = SettingsDefaults.SYSTEM_DEBUG_KEYCODE,
+    val lastLanguage: Int? = null,
 )

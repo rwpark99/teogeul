@@ -69,6 +69,30 @@ class SettingsRepository(
             it[SettingsKeys.systemKeyMappings] ?: SettingsDefaults.SYSTEM_KEY_MAPPINGS
         }
 
+    val systemShiftSpaceToggle: Flow<Boolean> =
+        dataStore.data.map {
+            it[SettingsKeys.systemShiftSpaceToggle] ?: SettingsDefaults.SYSTEM_SHIFT_SPACE_TOGGLE
+        }
+
+    val systemRightAltToggle: Flow<Boolean> =
+        dataStore.data.map {
+            it[SettingsKeys.systemRightAltToggle] ?: SettingsDefaults.SYSTEM_RIGHT_ALT_TOGGLE
+        }
+
+    val systemAutoSwitchIme: Flow<Boolean> =
+        dataStore.data.map {
+            it[SettingsKeys.systemAutoSwitchIme] ?: SettingsDefaults.SYSTEM_AUTO_SWITCH_IME
+        }
+
+    val systemDebugKeycode: Flow<Boolean> =
+        dataStore.data.map {
+            it[SettingsKeys.systemDebugKeycode] ?: SettingsDefaults.SYSTEM_DEBUG_KEYCODE
+        }
+
+    suspend fun saveLastLanguage(language: Int) {
+        dataStore.edit { it[SettingsKeys.lastLanguage] = language }
+    }
+
     suspend fun updateBoolean(
         key: Preferences.Key<Boolean>,
         value: Boolean,
@@ -123,6 +147,19 @@ class SettingsRepository(
             systemKeyMappings =
                 prefs[SettingsKeys.systemKeyMappings]
                     ?: SettingsDefaults.SYSTEM_KEY_MAPPINGS,
+            systemShiftSpaceToggle =
+                prefs[SettingsKeys.systemShiftSpaceToggle]
+                    ?: SettingsDefaults.SYSTEM_SHIFT_SPACE_TOGGLE,
+            systemRightAltToggle =
+                prefs[SettingsKeys.systemRightAltToggle]
+                    ?: SettingsDefaults.SYSTEM_RIGHT_ALT_TOGGLE,
+            systemAutoSwitchIme =
+                prefs[SettingsKeys.systemAutoSwitchIme]
+                    ?: SettingsDefaults.SYSTEM_AUTO_SWITCH_IME,
+            systemDebugKeycode =
+                prefs[SettingsKeys.systemDebugKeycode]
+                    ?: SettingsDefaults.SYSTEM_DEBUG_KEYCODE,
+            lastLanguage = prefs[SettingsKeys.lastLanguage],
         )
     }
 }

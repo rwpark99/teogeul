@@ -1,0 +1,25 @@
+# rwpark99 수정판 변경 사항 (1.2.0-rw1)
+
+이 저장소는 [chaotic-ground/teogeul](https://github.com/chaotic-ground/teogeul) v1.2.0
+(Apache License 2.0)을 기반으로 한 수정판입니다. 원저작자 표기와 LICENSE는 그대로 유지합니다.
+수정: RW PARK (rwpark@mail.grokbot.com), 2026-12.
+
+목적: 갤럭시 + 블루투스 물리 키보드에서 한/영 전환이 한 번만 되고 멈추거나,
+영어로 두어도 한글로 되돌아가는 문제 수정.
+
+## 변경 내용
+
+1. 마지막 언어 저장·복원 (`IMEService.kt`, `config/Settings.kt`, `config/SettingsRepository.kt`)
+   - 한/영 전환 시 마지막 언어를 DataStore(`last_language`)에 저장하고, 서비스가 다시 만들어질 때 복원.
+   - 기존 "시작 언어 모드" 설정(기본: 마지막 언어 유지 / "입력 시작에 한글 모드로 초기화"는 선택)은 그대로 동작.
+2. 한/영 키 직접 처리 (`input/KeyEventHandler.kt`, 새 파일 `input/LanguageToggle.kt`)
+   - LANGUAGE_SWITCH(204), KANA(218), HENKAN(214), MUHENKAN(213), EISU(212), KATAKANA_HIRAGANA(215)를
+     항상 한/영 전환으로 처리하고 키다운·키업을 모두 소비(시스템으로 새지 않음). 키 반복은 무시.
+   - Shift+Space 한/영 전환(설정, 기본 켬), 오른쪽 Alt 한/영 전환(설정, 기본 끔).
+   - 수식키(예: 오른쪽 Alt)에 사용자가 매핑한 동작도 이제 적용됨(이전에는 무시됨).
+   - 디버그 옵션 "키 코드 표시": 키코드·스캔코드·메타 상태를 토스트로 표시.
+3. 다른 입력기로 자동 전환 끄기 옵션 (`IMEService.kt`)
+   - "물리 키보드가 없으면 다른 입력기로 자동 전환" 설정 추가, 기본 끔.
+4. 기본 한글 배열을 세벌식 390으로 변경 (`config/Settings.kt`).
+5. 버전 1.2.0-rw1 (versionCode 10201), 환경 변수로 릴리스 서명 키 지정 가능 (`app/build.gradle.kts`).
+6. 단위 테스트 추가 (`app/src/test/.../input/LanguageToggleTest.kt`).

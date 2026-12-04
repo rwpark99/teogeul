@@ -82,6 +82,10 @@ fun SettingsMainScreen(
     val useStandardJamo by viewModel.systemUseStandardJamo.collectAsState()
     val startHangulMode by viewModel.systemStartHangulMode.collectAsState()
     val keyMappingsString by viewModel.systemKeyMappings.collectAsState()
+    val shiftSpaceToggle by viewModel.systemShiftSpaceToggle.collectAsState()
+    val rightAltToggle by viewModel.systemRightAltToggle.collectAsState()
+    val autoSwitchIme by viewModel.systemAutoSwitchIme.collectAsState()
+    val debugKeycode by viewModel.systemDebugKeycode.collectAsState()
 
     val hardwareHangulEntries = stringArrayResource(R.array.keyboard_hangul_layout).toList()
     val hardwareHangulValues = stringArrayResource(R.array.keyboard_hangul_layout_id).toList()
@@ -175,6 +179,42 @@ fun SettingsMainScreen(
                 entryValues = startHangulValues,
                 selectedValue = startHangulMode,
                 onValueChange = { viewModel.updatePreference("system_start_hangul_mode", it) },
+            )
+        }
+
+        item {
+            CheckboxPreference(
+                title = stringResource(R.string.preference_system_shift_space_toggle_title),
+                summary = stringResource(R.string.preference_system_shift_space_toggle_summary),
+                checked = shiftSpaceToggle,
+                onCheckedChange = { viewModel.updatePreference("system_shift_space_toggle", it) },
+            )
+        }
+
+        item {
+            CheckboxPreference(
+                title = stringResource(R.string.preference_system_right_alt_toggle_title),
+                summary = stringResource(R.string.preference_system_right_alt_toggle_summary),
+                checked = rightAltToggle,
+                onCheckedChange = { viewModel.updatePreference("system_right_alt_toggle", it) },
+            )
+        }
+
+        item {
+            CheckboxPreference(
+                title = stringResource(R.string.preference_system_auto_switch_ime_title),
+                summary = stringResource(R.string.preference_system_auto_switch_ime_summary),
+                checked = autoSwitchIme,
+                onCheckedChange = { viewModel.updatePreference("system_auto_switch_ime", it) },
+            )
+        }
+
+        item {
+            CheckboxPreference(
+                title = stringResource(R.string.preference_system_debug_keycode_title),
+                summary = stringResource(R.string.preference_system_debug_keycode_summary),
+                checked = debugKeycode,
+                onCheckedChange = { viewModel.updatePreference("system_debug_keycode", it) },
             )
         }
 

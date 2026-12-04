@@ -83,6 +83,34 @@ class SettingsViewModel
                 SettingsDefaults.SYSTEM_KEY_MAPPINGS,
             )
 
+        val systemShiftSpaceToggle: StateFlow<Boolean> =
+            repository.systemShiftSpaceToggle.stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                SettingsDefaults.SYSTEM_SHIFT_SPACE_TOGGLE,
+            )
+
+        val systemRightAltToggle: StateFlow<Boolean> =
+            repository.systemRightAltToggle.stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                SettingsDefaults.SYSTEM_RIGHT_ALT_TOGGLE,
+            )
+
+        val systemAutoSwitchIme: StateFlow<Boolean> =
+            repository.systemAutoSwitchIme.stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                SettingsDefaults.SYSTEM_AUTO_SWITCH_IME,
+            )
+
+        val systemDebugKeycode: StateFlow<Boolean> =
+            repository.systemDebugKeycode.stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                SettingsDefaults.SYSTEM_DEBUG_KEYCODE,
+            )
+
         fun updatePreference(
             key: String,
             value: Any,
@@ -97,6 +125,14 @@ class SettingsViewModel
                                     SettingsKeys.hardwareFullMoachigi,
                                     value,
                                 )
+                            "system_shift_space_toggle" ->
+                                repository.updateBoolean(SettingsKeys.systemShiftSpaceToggle, value)
+                            "system_right_alt_toggle" ->
+                                repository.updateBoolean(SettingsKeys.systemRightAltToggle, value)
+                            "system_auto_switch_ime" ->
+                                repository.updateBoolean(SettingsKeys.systemAutoSwitchIme, value)
+                            "system_debug_keycode" ->
+                                repository.updateBoolean(SettingsKeys.systemDebugKeycode, value)
                             "system_use_standard_jamo" ->
                                 repository.updateBoolean(
                                     SettingsKeys.systemUseStandardJamo,

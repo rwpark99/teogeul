@@ -15,11 +15,14 @@ android {
         targetSdk = 34
 
         val versionString = "1.2.0" // x-release-please-version
-        versionName = versionString
+        // rwpark99 fork: 한/영 전환 수정판 (upstream 1.2.0 기반)
+        val forkSuffix = "-rw1"
+        val forkBuild = 1
+        versionName = versionString + forkSuffix
 
-        // Auto-calculate versionCode from versionName (e.g., 1.2.3 -> 10203)
+        // Auto-calculate versionCode from versionName (e.g., 1.2.3 -> 10203), plus fork build
         val parts = versionString.split(".")
-        versionCode = parts[0].toInt() * 10000 + parts[1].toInt() * 100 + parts[2].toInt()
+        versionCode = parts[0].toInt() * 10000 + parts[1].toInt() * 100 + parts[2].toInt() + forkBuild
     }
 
     compileOptions {
@@ -39,12 +42,27 @@ android {
         kotlinCompilerExtensionVersion = "1.5.10"
     }
 
+    signingConfigs {
+        create("release") {
+            System.getenv("TEOGEUL_KEYSTORE")?.let { storeFile = file(it) }
+            storePassword = System.getenv("TEOGEUL_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("TEOGEUL_KEY_ALIAS") ?: "teogeul"
+            keyPassword = System.getenv("TEOGEUL_KEY_PASSWORD") ?: System.getenv("TEOGEUL_KEYSTORE_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.txt")
-            // Use debug signing config for development/testing releases
-            signingConfig = signingConfigs.getByName("debug")
+            // Use debug signing config for development/testing releases,
+            // unless a release keystore is provided via environment variables.
+            signingConfig =
+                if (System.getenv("TEOGEUL_KEYSTORE") != null) {
+                    signingConfigs.getByName("release")
+                } else {
+                    signingConfigs.getByName("debug")
+                }
         }
     }
 
