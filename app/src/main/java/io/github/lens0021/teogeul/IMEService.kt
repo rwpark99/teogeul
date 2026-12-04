@@ -297,7 +297,8 @@ class IMEService() :
 
     override fun hideWindow() {
         super.hideWindow()
-        directInputMode = true
+        // 물리 키보드가 연결되어 입력창이 숨겨져도 선택된 한글 배열을 유지합니다.
+        // (이전에는 여기서 directInputMode를 켜서 영문 패스스루가 될 수 있었습니다.)
         hideStatusIcon()
     }
 

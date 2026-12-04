@@ -1,4 +1,4 @@
-# rwpark99 수정판 변경 사항 (1.2.0-rw1)
+# rwpark99 수정판 변경 사항 (1.2.0-rw2)
 
 이 저장소는 [chaotic-ground/teogeul](https://github.com/chaotic-ground/teogeul) v1.2.0
 (Apache License 2.0)을 기반으로 한 수정판입니다. 원저작자 표기와 LICENSE는 그대로 유지합니다.
@@ -23,3 +23,12 @@
 4. 기본 한글 배열을 세벌식 390으로 변경 (`config/Settings.kt`).
 5. 버전 1.2.0-rw1 (versionCode 10201), 환경 변수로 릴리스 서명 키 지정 가능 (`app/build.gradle.kts`).
 6. 단위 테스트 추가 (`app/src/test/.../input/LanguageToggleTest.kt`).
+
+
+## 1.2.0-rw2
+
+1. 입력 방법 선택 화면의 설정(톱니바퀴)이 열리도록 수정 (`res/xml/method.xml`)
+   - 원인: `android:settingsActivity`가 존재하지 않는 클래스 `TeogeulSettingsActivity`를 가리키고 있었음.
+   - 실제 설정 화면인 `io.github.lens0021.teogeul.ui.SettingsActivity`(이미 exported)로 수정.
+2. `hideWindow()`에서 `directInputMode = true`를 강제하지 않음 (`IMEService.kt`)
+   - 물리 키보드 사용 중 입력창이 숨겨져도 선택된 한글 배열(세벌식 390 등)을 유지.
