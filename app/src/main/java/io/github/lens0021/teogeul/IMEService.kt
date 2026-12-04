@@ -3,6 +3,7 @@ package io.github.lens0021.teogeul
 import android.content.Context
 import android.inputmethodservice.InputMethodService
 import android.os.Handler
+import android.provider.Settings
 import android.os.Looper
 import android.util.Log
 import android.widget.Toast
@@ -20,6 +21,7 @@ import io.github.lens0021.teogeul.input.InputKeyEvent
 import io.github.lens0021.teogeul.input.InputTimeoutEvent
 import io.github.lens0021.teogeul.input.KeyEventHandler
 import io.github.lens0021.teogeul.input.KeyUpEvent
+import io.github.lens0021.teogeul.input.ImeSwitchHelper
 import io.github.lens0021.teogeul.input.LanguageToggle
 import io.github.lens0021.teogeul.input.LanguageToggleOptions
 import io.github.lens0021.teogeul.input.LayoutConverter
@@ -354,7 +356,7 @@ class IMEService() :
             return
         }
         if (autoSwitchImeEnabled && !isHardwareKeyboardActive()) {
-            switchToPreviousInputMethod()
+            switchAwayFromTeogeul()
         }
     }
 
@@ -401,6 +403,38 @@ class IMEService() :
             return
         }
         skipNextWindowHiddenSwitch = true
+        switchAwayFromTeogeul()
+    }
+
+    /**
+     * 화면 키보드가 필요할 때 터글을 떠납니다.
+     * 1) 시스템 API로 직전 입력기
+     * 2) 기억된 직전 입력기 또는 삼성 키보드
+     * 3) 다음 입력기
+     */
+    private fun switchAwayFromTeogeul() {
+        if (switchToPreviousInputMethod()) {
+            return
+        }
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager?
+        if (imm == null) {
+            switchToNextInputMethod(false)
+            return
+        }
+        val currentId = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+        val enabled =
+            imm.enabledInputMethodList.map { info ->
+                ImeSwitchHelper.EnabledIme(info.id, info.packageName)
+            }
+        val fallbackId = ImeSwitchHelper.fallbackImeId(currentId, enabled)
+        if (fallbackId != null) {
+            try {
+                switchInputMethod(fallbackId)
+                return
+            } catch (_: Exception) {
+                // 폴백 ID로 전환에 실패하면 다음 입력기로 넘어갑니다.
+            }
+        }
         switchToNextInputMethod(false)
     }
 

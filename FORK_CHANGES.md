@@ -1,4 +1,4 @@
-# rwpark99 수정판 변경 사항 (1.2.0-rw3)
+# rwpark99 수정판 변경 사항 (1.2.0-rw4)
 
 이 저장소는 [chaotic-ground/teogeul](https://github.com/chaotic-ground/teogeul) v1.2.0
 (Apache License 2.0)을 기반으로 한 수정판입니다. 원저작자 표기와 LICENSE는 그대로 유지합니다.
@@ -38,3 +38,16 @@
 1. 설정 화면 맨 위에 '버전 1.2.0-rw3' 표시 (`ui/SettingsActivity.kt`, `BuildConfig.VERSION_NAME`).
 2. 설정 화면에 `android.view.inputmethod.action.IME_LANGUAGE_SETTINGS` 인텐트 필터 추가
    (Android 15/16 입력 방법 선택창의 설정 버튼용, `AndroidManifest.xml`).
+
+## 1.2.0-rw4
+
+물리 키보드가 없을 때 자동 전환이 "다음 입력기"(`switchToNextInputMethod`)로 되어 있어
+Microsoft SwiftKey 등 목록의 다음 항목으로 넘어가던 문제를 고쳤습니다.
+
+- `handleNoHardwareOnStart`와 `onWindowHidden` 모두 `switchAwayFromTeogeul()` 사용 (`IMEService.kt`)
+  1. `switchToPreviousInputMethod()` (직전 입력기)
+  2. 직전에 쓰던 비-터글 입력기(알 수 있고 활성화된 경우) 또는 삼성 키보드
+     (`com.samsung.android.honeyboard` / `com.sec.android.inputmethod`)
+  3. `switchToNextInputMethod(false)`
+- 설정 "물리 키보드가 없으면 이전 입력기로 전환"은 기본 꺼짐. 이 기능을 쓰려면 켜야 합니다.
+- 단위 테스트: `ImeSwitchHelperTest.kt`
