@@ -89,8 +89,8 @@
 	<string name="preference_current_on">켬</string>
 	<string name="preference_current_off">끔</string>
 	<string name="preference_current_none">없음</string>
-	<string name="preference_ime_enabled">%1$s 켜짐</string>
-	<string name="preference_ime_disabled">%1$s 꺼짐 — 눌러서 켜 주세요</string>
+	<string name="preference_ime_enabled">켜짐</string>
+	<string name="preference_ime_disabled">꺼짐 — 눌러서 켜 주세요</string>
 	<string name="preference_current_ime_unknown">알 수 없음</string>
 
 	<!-- About -->

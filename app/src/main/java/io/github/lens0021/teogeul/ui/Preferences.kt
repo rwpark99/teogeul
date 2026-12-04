@@ -136,7 +136,7 @@ fun PreferenceTitleRow(
         )
         if (!value.isNullOrEmpty()) {
             Text(
-                text = value,
+                text = stringResource(R.string.preference_current_value, value),
                 style = MaterialTheme.typography.bodyLarge,
                 color = valueColor,
                 textAlign = TextAlign.End,
@@ -224,18 +224,15 @@ fun CheckboxPreference(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                PreferenceTitleRow(
-                    title = title,
-                    value =
-                        stringResource(
-                            if (checked) {
-                                R.string.preference_current_on
-                            } else {
-                                R.string.preference_current_off
-                            },
-                        ),
-                    enabled = enabled,
-                    valueHighlighted = checked,
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color =
+                        if (enabled) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                        },
                 )
                 if (summary != null) {
                     Spacer(modifier = Modifier.height(4.dp))
@@ -501,12 +498,11 @@ fun EnableInputMethodPreference(
 ) {
     val context = LocalContext.current
     val status = rememberImeUiStatus()
-    val imeName = stringResource(R.string.ime_name)
     val currentValue =
         if (status.teogeulEnabled) {
-            stringResource(R.string.preference_ime_enabled, imeName)
+            stringResource(R.string.preference_ime_enabled)
         } else {
-            stringResource(R.string.preference_ime_disabled, imeName)
+            stringResource(R.string.preference_ime_disabled)
         }
 
     PreferenceItem(
@@ -532,7 +528,7 @@ fun PickInputMethodPreference(
 
     PreferenceItem(
         title = title,
-        currentValue = stringResource(R.string.preference_current_value, currentLabel),
+        currentValue = currentLabel,
         onClick = {
             val inputMethodManager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             inputMethodManager.showInputMethodPicker()
