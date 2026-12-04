@@ -26,6 +26,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.lens0021.teogeul.IMEService
+import io.github.lens0021.teogeul.BuildConfig
 import io.github.lens0021.teogeul.R
 import io.github.lens0021.teogeul.model.KeyMappings
 
@@ -97,6 +98,15 @@ fun SettingsMainScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
     ) {
+        // ===== Version =====
+        item {
+            Text(
+                text = stringResource(R.string.preference_version_label, BuildConfig.VERSION_NAME),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+            )
+        }
+
         // ===== Installation Section =====
         item {
             EnableInputMethodPreference(

@@ -1,4 +1,4 @@
-# rwpark99 수정판 변경 사항 (1.2.0-rw2)
+# rwpark99 수정판 변경 사항 (1.2.0-rw3)
 
 이 저장소는 [chaotic-ground/teogeul](https://github.com/chaotic-ground/teogeul) v1.2.0
 (Apache License 2.0)을 기반으로 한 수정판입니다. 원저작자 표기와 LICENSE는 그대로 유지합니다.
@@ -32,3 +32,9 @@
    - 실제 설정 화면인 `io.github.lens0021.teogeul.ui.SettingsActivity`(이미 exported)로 수정.
 2. `hideWindow()`에서 `directInputMode = true`를 강제하지 않음 (`IMEService.kt`)
    - 물리 키보드 사용 중 입력창이 숨겨져도 선택된 한글 배열(세벌식 390 등)을 유지.
+
+## 1.2.0-rw3
+
+1. 설정 화면 맨 위에 '버전 1.2.0-rw3' 표시 (`ui/SettingsActivity.kt`, `BuildConfig.VERSION_NAME`).
+2. 설정 화면에 `android.view.inputmethod.action.IME_LANGUAGE_SETTINGS` 인텐트 필터 추가
+   (Android 15/16 입력 방법 선택창의 설정 버튼용, `AndroidManifest.xml`).

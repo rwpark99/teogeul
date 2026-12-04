@@ -83,6 +83,8 @@
 	<string name="preference_system_debug_keycode_title">키 코드 표시(디버그)</string>
 	<string name="preference_system_debug_keycode_summary">키를 누를 때마다 키코드, 스캔코드, 메타 상태를 화면 아래에 잠깐 표시합니다. 한/영 키가 어떤 코드로 들어오는지 확인할 때 켜세요.</string>
 
+	<string name="preference_version_label">버전 %1$s</string>
+
 	<!-- About -->
 	<string name="preference_aboutime_menu">IME 정보</string>
 	<string name="preference_about_license">라이센스</string>
