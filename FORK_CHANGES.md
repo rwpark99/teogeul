@@ -1,4 +1,4 @@
-# rwpark99 수정판 변경 사항 (1.2.0-rw7)
+# rwpark99 수정판 변경 사항 (1.2.0-rw8)
 
 이 저장소는 [chaotic-ground/teogeul](https://github.com/chaotic-ground/teogeul) v1.2.0
 (Apache License 2.0)을 기반으로 한 수정판입니다. 원저작자 표기와 LICENSE는 그대로 유지합니다.
@@ -76,3 +76,17 @@ Microsoft SwiftKey 등 목록의 다음 항목으로 넘어가던 문제를 고�
 - 나머지 값 항목(배열, 시작 언어, 모아치기 지연, 키 매핑, 입력 방식 활성/선택): 제목 옆에 강조색으로 "현재: …" 표시
   - 활성화: "현재: 켜짐" / "현재: 꺼짐 — 눌러서 켜 주세요"
   - 선택: "현재: 터글" 등
+
+## 1.2.0-rw8
+
+터글을 선택해도 다른 곳에 갔다 오면 삼성 키보드로 돌아가던 문제 수정.
+
+- 원인: `onWindowHidden()`이 "물리 키보드 없음"으로 판단될 때마다 직전 입력기로 전환했음.
+  입력창은 앱 전환/포커스 이동 때마다 숨겨지므로, 물리 키보드가 없거나(또는 설정값이 낡았을 때)
+  터글이 계속 쫓겨났음. 판단도 서비스의 `resources.configuration` 하나에만 의존.
+- `onWindowHidden` 전환 제거: 창이 숨겨졌다는 이유로는 절대 전환하지 않음 (`IMEService.kt`)
+- 물리 키보드 판정(`input/ImeSwitchPolicy.kt`): 입력 장치 목록(가상 아님, 알파벳 키보드, 키보드 소스)
+  또는 설정(keyboard != NOKEYS, hardKeyboardHidden == NO) 중 하나라도 있으면 "있음" → 전환 안 함
+- 전환 조건: 옵션 켜짐 + 터글이 현재 입력기 + 물리 키보드 없음, 500ms 뒤 재확인(디바운스)
+- 화면 키보드 요청(onStartInputView) 시, 그리고 `InputDeviceListener`로 키보드가 분리될 때 위 검사 예약. 다시 연결되면 취소.
+- 단위 테스트: `ImeSwitchPolicyTest.kt`

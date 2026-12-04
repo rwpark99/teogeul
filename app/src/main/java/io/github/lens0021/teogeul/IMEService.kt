@@ -1,12 +1,14 @@
 package io.github.lens0021.teogeul
 
 import android.content.Context
+import android.hardware.input.InputManager
 import android.inputmethodservice.InputMethodService
 import android.os.Handler
 import android.provider.Settings
 import android.os.Looper
 import android.util.Log
 import android.widget.Toast
+import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
@@ -22,6 +24,7 @@ import io.github.lens0021.teogeul.input.InputTimeoutEvent
 import io.github.lens0021.teogeul.input.KeyEventHandler
 import io.github.lens0021.teogeul.input.KeyUpEvent
 import io.github.lens0021.teogeul.input.ImeSwitchHelper
+import io.github.lens0021.teogeul.input.ImeSwitchPolicy
 import io.github.lens0021.teogeul.input.LanguageToggle
 import io.github.lens0021.teogeul.input.LanguageToggleOptions
 import io.github.lens0021.teogeul.input.LayoutConverter
@@ -76,7 +79,21 @@ class IMEService() :
 
     var hardwareLangKey: KeyStroke? = null // deprecated
     var keyMappings: KeyMappings = KeyMappings.EMPTY
-    private var skipNextWindowHiddenSwitch: Boolean = false
+    private val switchHandler = Handler(Looper.getMainLooper())
+    private val noHardwareCheck = Runnable { runNoHardwareCheck() }
+    private val inputDeviceListener =
+        object : InputManager.InputDeviceListener {
+            override fun onInputDeviceAdded(deviceId: Int) {
+                // 키보드가 다시 연결되면 대기 중인 전환을 취소합니다.
+                switchHandler.removeCallbacks(noHardwareCheck)
+            }
+
+            override fun onInputDeviceChanged(deviceId: Int) = Unit
+
+            override fun onInputDeviceRemoved(deviceId: Int) {
+                scheduleNoHardwareCheck()
+            }
+        }
     var languageToggleOptions: LanguageToggleOptions = LanguageToggleOptions()
     var autoSwitchImeEnabled: Boolean = false
     var debugKeycodeEnabled: Boolean = false
@@ -126,6 +143,8 @@ class IMEService() :
 
     override fun onCreate() {
         super.onCreate()
+        (getSystemService(Context.INPUT_SERVICE) as InputManager?)
+            ?.registerInputDeviceListener(inputDeviceListener, switchHandler)
         // 서비스가 다시 만들어져도 마지막 한/영 상태를 이어 갑니다.
         currentLanguage =
             LanguageToggle.restoreLanguage(
@@ -306,6 +325,9 @@ class IMEService() :
 
     override fun onDestroy() {
         super.onDestroy()
+        switchHandler.removeCallbacks(noHardwareCheck)
+        (getSystemService(Context.INPUT_SERVICE) as InputManager?)
+            ?.unregisterInputDeviceListener(inputDeviceListener)
         eventJob?.cancel()
         eventScope.cancel()
         ioScope.cancel()
@@ -349,17 +371,6 @@ class IMEService() :
 
     override fun onEvaluateInputViewShown(): Boolean = super.onEvaluateInputViewShown()
 
-    override fun onWindowHidden() {
-        super.onWindowHidden()
-        if (skipNextWindowHiddenSwitch) {
-            skipNextWindowHiddenSwitch = false
-            return
-        }
-        if (autoSwitchImeEnabled && !isHardwareKeyboardActive()) {
-            switchAwayFromTeogeul()
-        }
-    }
-
     override fun requestHideSelf(flag: Int) {
         super.requestHideSelf(flag)
         hideWindow()
@@ -395,15 +406,40 @@ class IMEService() :
 
     private fun keyEventHandlerMappedNothing(keyCode: Int): Boolean = keyMappings.mappings.none { it.physicalKey == keyCode }
 
+    /**
+     * 화면 키보드가 요청되었을 때(onStartInputView) 물리 키보드가 없는지 잠시 뒤 다시 확인합니다.
+     * 입력창이 숨겨졌다는 이유만으로는 전환하지 않습니다.
+     */
     private fun handleNoHardwareOnStart() {
+        scheduleNoHardwareCheck()
+    }
+
+    private fun scheduleNoHardwareCheck() {
+        switchHandler.removeCallbacks(noHardwareCheck)
         if (!autoSwitchImeEnabled) {
             return
         }
-        if (isHardwareKeyboardActive()) {
-            return
+        switchHandler.postDelayed(noHardwareCheck, ImeSwitchPolicy.DEBOUNCE_MS)
+    }
+
+    private fun runNoHardwareCheck() {
+        val enabled =
+            runCatching { runBlocking { settingsRepository.snapshot() }.systemAutoSwitchIme }
+                .getOrDefault(autoSwitchImeEnabled)
+        autoSwitchImeEnabled = enabled
+        if (ImeSwitchPolicy.shouldSwitchAway(
+                autoSwitchEnabled = enabled,
+                teogeulIsCurrentIme = isTeogeulCurrentIme(),
+                keyboardAttached = isPhysicalKeyboardAttached(),
+            )
+        ) {
+            switchAwayFromTeogeul()
         }
-        skipNextWindowHiddenSwitch = true
-        switchAwayFromTeogeul()
+    }
+
+    private fun isTeogeulCurrentIme(): Boolean {
+        val id = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+        return id != null && id.startsWith("$packageName/")
     }
 
     /**
@@ -438,10 +474,26 @@ class IMEService() :
         switchToNextInputMethod(false)
     }
 
-    private fun isHardwareKeyboardActive(): Boolean {
+    private fun isPhysicalKeyboardAttached(): Boolean {
+        val devices =
+            InputDevice
+                .getDeviceIds()
+                .toList()
+                .mapNotNull { InputDevice.getDevice(it) }
+                .map {
+                    ImeSwitchPolicy.KeyboardDevice(
+                        id = it.id,
+                        isVirtual = it.isVirtual,
+                        keyboardType = it.keyboardType,
+                        sources = it.sources,
+                    )
+                }
         val config = resources.configuration
-        return config.keyboard != android.content.res.Configuration.KEYBOARD_NOKEYS &&
-            config.hardKeyboardHidden == android.content.res.Configuration.HARDKEYBOARDHIDDEN_NO
+        return ImeSwitchPolicy.isPhysicalKeyboardAttached(
+            devices,
+            config.keyboard,
+            config.hardKeyboardHidden,
+        )
     }
 
     private fun startTimeoutIfNeeded() {
