@@ -1,4 +1,4 @@
-# rwpark99 수정판 변경 사항 (1.2.0-rw5)
+# rwpark99 수정판 변경 사항 (1.2.0-rw6)
 
 이 저장소는 [chaotic-ground/teogeul](https://github.com/chaotic-ground/teogeul) v1.2.0
 (Apache License 2.0)을 기반으로 한 수정판입니다. 원저작자 표기와 LICENSE는 그대로 유지합니다.
@@ -60,3 +60,12 @@ Microsoft SwiftKey 등 목록의 다음 항목으로 넘어가던 문제를 고�
 - 숫자 항목(모아치기 지연): "현재: 100"
 - 하드웨어 키 매핑: 헤더에 "현재: KANA → 한영 키"처럼 매핑 요약 표시
 - 체크박스 항목: 체크 표시와 함께 "현재: 켬/끔" 표시
+
+## 1.2.0-rw6
+
+설정 화면 표시를 바꿨습니다 (`ui/Preferences.kt`, `input/ImeStatusHelper.kt`).
+
+- 입력 방식 활성화: `enabledInputMethodList`로 터글 활성 여부를 읽어 "터글 켜짐" / "터글 꺼짐 — 눌러서 켜 주세요" 표시
+- 입력 방식 선택: `Settings.Secure.DEFAULT_INPUT_METHOD`을 `InputMethodInfo.loadLabel`로 풀어 "현재: 터글"처럼 표시
+  시스템 설정/선택 창에서 돌아온 뒤(`onResume`, 창 포커스 복귀) 값을 다시 읽습니다.
+- 나머지 항목은 설명 아래 "현재:" 줄을 없애고, 제목 오른쪽에 강조색으로 현재 값을 붙입니다(체크박스는 켬=강조, 끔=흐린 색).
