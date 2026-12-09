@@ -1,4 +1,4 @@
-# rwpark99 수정판 변경 사항 (1.2.0-rw10)
+# rwpark99 수정판 변경 사항 (1.2.0-rw11)
 
 이 저장소는 [chaotic-ground/teogeul](https://github.com/chaotic-ground/teogeul) v1.2.0
 (Apache License 2.0)을 기반으로 한 수정판입니다. 원저작자 표기와 LICENSE는 그대로 유지합니다.
@@ -113,3 +113,14 @@ rw9의 "휴대폰 화면에서 입력 방식 선택" 버튼은 세 번에 한 �
 - `PickerOnPhoneActivity` 개선: 화면 켜기, 잠금이면 해제(`requestDismissKeyguard`) 뒤에 실행,
   창이 포커스를 얻은 뒤 250ms 기다렸다가 호출, 아직 포커스가 남아 있으면 최대 3번까지 다시 시도(`input/PickerRetryPolicy.kt`).
 - 기존 rw9 버튼은 그대로 둠.
+
+## 1.2.0-rw11
+
+rw10 기기 시험: 알림은 화면이 꺼져 있어도 잘 뜨지만, 위쪽 팝업(heads-up)이 금방 사라짐.
+
+- 알림을 계속 남김: `setOngoing(true)`, `setAutoCancel(false)`. 2분 뒤 자동 삭제(`setTimeoutAfter(2분)`).
+  선택 창이 뜬 것으로 보이면(투명 창에서 포커스가 빠져나가면) 알림을 지움.
+- 팝업 오래 띄우기: 알림에 `setFullScreenIntent`를 달고 `USE_FULL_SCREEN_INTENT`를 선언.
+  AOSP 기준 화면이 켜져 있고 잠금이 아니면 팝업이 계속 떠 있고(sticky), 화면이 꺼졌거나 잠겨 있으면 액티비티를 바로 띄움.
+  권한이 거부되면 시스템은 팝업을 60초 동안 띄움(AOSP 문서).
+- `PickerOnPhoneActivity`: 잠금화면 위에서도 뜨도록 `showWhenLocked` 추가.

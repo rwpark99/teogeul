@@ -13,7 +13,7 @@
 	<string name="preference_method_enabler_summary">&#8216;터글&#8217;을 활성화해 주세요.</string>
 	<string name="preference_method_picker_title">입력 방식 선택 창 열기</string>
 	<string name="preference_method_picker_notify_title">휴대폰으로 선택 알림 보내기 (추천)</string>
-	<string name="preference_method_picker_notify_summary">DeX 확장 화면에서 선택 창에 삼성 키보드만 보일 때 쓰세요. 휴대폰에 알림이 오고(화면이 꺼져 있어도 잠금화면에 표시), 알림을 누르면 휴대폰 화면에 입력 방식 선택 창이 뜹니다. 처음에는 알림 권한을 허용해 주세요.</string>
+	<string name="preference_method_picker_notify_summary">DeX 확장 화면에서 선택 창에 삼성 키보드만 보일 때 쓰세요. 휴대폰에 알림이 오고(화면이 꺼져 있어도 잠금화면에 표시), 알림은 2분 동안 남아 있습니다. 알림을 누르면 휴대폰 화면에 입력 방식 선택 창이 뜹니다. 처음에는 알림 권한을 허용해 주세요.</string>
 	<string name="picker_notification_title">터글 키보드 선택</string>
 	<string name="picker_notification_text">눌러서 입력 방식을 선택하세요</string>
 	<string name="picker_notification_channel">입력 방식 선택 알림</string>

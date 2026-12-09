@@ -28,6 +28,13 @@ class PickerOnPhoneActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         wakeScreen()
+        // 잠금화면 위에도 이 투명 창을 띄워야 잠금 해제 요청과 선택 창이 동작합니다.
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
+        }
 
         val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
         if (keyguard.isKeyguardLocked) {
@@ -86,6 +93,10 @@ class PickerOnPhoneActivity : Activity() {
             if (PickerRetryPolicy.shouldRetry(attempts, this.hasFocus)) {
                 attempt()
             } else {
+                // 우리 창에서 포커스가 빠져나갔으면 선택 창이 뜬 것으로 보고 알림을 지웁니다.
+                if (!this.hasFocus) {
+                    PickerNotification.cancel(this)
+                }
                 finish()
             }
         }, PickerRetryPolicy.RETRY_DELAY_MS)
