@@ -87,6 +87,7 @@ fun SettingsMainScreen(
     val rightAltToggle by viewModel.systemRightAltToggle.collectAsState()
     val autoSwitchIme by viewModel.systemAutoSwitchIme.collectAsState()
     val debugKeycode by viewModel.systemDebugKeycode.collectAsState()
+    val phonePickerToast by viewModel.phonePickerToast.collectAsState()
 
     val hardwareHangulEntries = stringArrayResource(R.array.keyboard_hangul_layout).toList()
     val hardwareHangulValues = stringArrayResource(R.array.keyboard_hangul_layout_id).toList()
@@ -107,11 +108,20 @@ fun SettingsMainScreen(
             )
         }
 
-        // ===== Recommended: pick the IME on the phone via notification (DeX) =====
+        // ===== Recommended: pick the IME on the phone (DeX) =====
+        item {
+            SmartPhonePickerPreference(
+                title = stringResource(R.string.preference_method_picker_smart_title),
+                summary = stringResource(R.string.preference_method_picker_smart_summary),
+                showToast = phonePickerToast,
+            )
+        }
+
         item {
             NotifyPickInputMethodPreference(
                 title = stringResource(R.string.preference_method_picker_notify_title),
                 summary = stringResource(R.string.preference_method_picker_notify_summary),
+                showToast = phonePickerToast,
             )
         }
 
@@ -135,6 +145,7 @@ fun SettingsMainScreen(
             PickInputMethodOnPhonePreference(
                 title = stringResource(R.string.preference_method_picker_phone_title),
                 summary = stringResource(R.string.preference_method_picker_phone_summary),
+                showToast = phonePickerToast,
             )
         }
 
@@ -233,6 +244,15 @@ fun SettingsMainScreen(
                 summary = stringResource(R.string.preference_system_auto_switch_ime_summary),
                 checked = autoSwitchIme,
                 onCheckedChange = { viewModel.updatePreference("system_auto_switch_ime", it) },
+            )
+        }
+
+        item {
+            CheckboxPreference(
+                title = stringResource(R.string.preference_phone_picker_toast_title),
+                summary = stringResource(R.string.preference_phone_picker_toast_summary),
+                checked = phonePickerToast,
+                onCheckedChange = { viewModel.updatePreference("phone_picker_toast", it) },
             )
         }
 

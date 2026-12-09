@@ -31,13 +31,17 @@ object PickerNotification {
         return manager.areNotificationsEnabled()
     }
 
-    fun send(context: Context) {
+    fun send(
+        context: Context,
+        showToast: Boolean = false,
+    ) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         ensureChannel(context, manager)
 
         val intent =
             Intent(context, PickerOnPhoneActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                .putExtra(PhonePicker.EXTRA_SHOW_TOAST, showToast)
         // DeX 알림창에서 눌러도 휴대폰(기본 디스플레이)에서 열리도록 지정합니다.
         val options = ActivityOptions.makeBasic().setLaunchDisplayId(Display.DEFAULT_DISPLAY)
         val pendingIntent =

@@ -20,6 +20,7 @@ object SettingsDefaults {
     const val SYSTEM_RIGHT_ALT_TOGGLE = false
     const val SYSTEM_AUTO_SWITCH_IME = false
     const val SYSTEM_DEBUG_KEYCODE = false
+    const val PHONE_PICKER_TOAST = true
 }
 
 object SettingsValues {
@@ -43,6 +44,7 @@ object SettingsKeys {
     val systemRightAltToggle = booleanPreferencesKey("system_right_alt_toggle")
     val systemAutoSwitchIme = booleanPreferencesKey("system_auto_switch_ime")
     val systemDebugKeycode = booleanPreferencesKey("system_debug_keycode")
+    val phonePickerToast = booleanPreferencesKey("phone_picker_toast")
     val lastLanguage = intPreferencesKey("last_language")
 }
 

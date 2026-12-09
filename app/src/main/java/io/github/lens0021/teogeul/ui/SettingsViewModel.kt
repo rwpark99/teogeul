@@ -111,6 +111,13 @@ class SettingsViewModel
                 SettingsDefaults.SYSTEM_DEBUG_KEYCODE,
             )
 
+        val phonePickerToast: StateFlow<Boolean> =
+            repository.phonePickerToast.stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                SettingsDefaults.PHONE_PICKER_TOAST,
+            )
+
         fun updatePreference(
             key: String,
             value: Any,
@@ -131,6 +138,8 @@ class SettingsViewModel
                                 repository.updateBoolean(SettingsKeys.systemRightAltToggle, value)
                             "system_auto_switch_ime" ->
                                 repository.updateBoolean(SettingsKeys.systemAutoSwitchIme, value)
+                            "phone_picker_toast" ->
+                                repository.updateBoolean(SettingsKeys.phonePickerToast, value)
                             "system_debug_keycode" ->
                                 repository.updateBoolean(SettingsKeys.systemDebugKeycode, value)
                             "system_use_standard_jamo" ->

@@ -89,6 +89,11 @@ class SettingsRepository(
             it[SettingsKeys.systemDebugKeycode] ?: SettingsDefaults.SYSTEM_DEBUG_KEYCODE
         }
 
+    val phonePickerToast: Flow<Boolean> =
+        dataStore.data.map {
+            it[SettingsKeys.phonePickerToast] ?: SettingsDefaults.PHONE_PICKER_TOAST
+        }
+
     suspend fun saveLastLanguage(language: Int) {
         dataStore.edit { it[SettingsKeys.lastLanguage] = language }
     }
