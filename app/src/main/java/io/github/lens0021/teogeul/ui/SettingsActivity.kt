@@ -117,14 +117,6 @@ fun SettingsMainScreen(
             )
         }
 
-        item {
-            NotifyPickInputMethodPreference(
-                title = stringResource(R.string.preference_method_picker_notify_title),
-                summary = stringResource(R.string.preference_method_picker_notify_summary),
-                showToast = phonePickerToast,
-            )
-        }
-
         item { HorizontalDivider() }
 
         // ===== Installation Section =====
@@ -138,14 +130,6 @@ fun SettingsMainScreen(
         item {
             PickInputMethodPreference(
                 title = stringResource(R.string.preference_method_picker_title),
-            )
-        }
-
-        item {
-            PickInputMethodOnPhonePreference(
-                title = stringResource(R.string.preference_method_picker_phone_title),
-                summary = stringResource(R.string.preference_method_picker_phone_summary),
-                showToast = phonePickerToast,
             )
         }
 

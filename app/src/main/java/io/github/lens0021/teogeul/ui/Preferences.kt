@@ -2,10 +2,6 @@ package io.github.lens0021.teogeul.ui
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.View
@@ -541,57 +537,6 @@ fun PickInputMethodPreference(
     )
 }
 
-/** 알림을 보내는 버튼입니다(대체 수단). 알림 권한(Android 13+)이 없으면 요청합니다. */
-@Composable
-fun NotifyPickInputMethodPreference(
-    title: String,
-    summary: String,
-    showToast: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val context = LocalContext.current
-
-    fun sendOrExplain() {
-        if (PickerNotification.canPost(context)) {
-            PickerNotification.send(context, showToast)
-            PhonePicker.toast(context, true, R.string.picker_toast_notification_sent)
-        } else {
-            PhonePicker.toast(context, true, R.string.picker_toast_notification_denied)
-            context.startActivity(
-                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
-        }
-    }
-
-    val permissionLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) {
-                sendOrExplain()
-            } else {
-                PhonePicker.toast(context, true, R.string.picker_toast_notification_denied)
-            }
-        }
-
-    PreferenceItem(
-        title = title,
-        summary = summary,
-        onClick = {
-            if (Build.VERSION.SDK_INT >= 33 &&
-                context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
-                PackageManager.PERMISSION_GRANTED
-            ) {
-                PhonePicker.toast(context, true, R.string.picker_toast_asking_permission)
-                permissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-            } else {
-                sendOrExplain()
-            }
-        },
-        modifier = modifier,
-    )
-}
-
 /**
  * 추천 버튼: 휴대폰 화면이 켜져 있으면 선택 창을 바로 휴대폰에 띄우고,
  * 꺼져 있거나 잠겨 있으면 알림을 보냅니다(알림 권한이 없으면 선택 창을 직접 띄웁니다).
@@ -608,27 +553,6 @@ fun SmartPhonePickerPreference(
         title = title,
         summary = summary,
         onClick = { PhonePicker.smartLaunch(context, showToast) },
-        modifier = modifier,
-    )
-}
-
-/**
- * Samsung DeX 확장 화면에서는 선택 창에 삼성 키보드만 보이는 경우가 있어,
- * 휴대폰(기본 디스플레이) 화면에서 선택 창을 띄우는 우회 버튼입니다.
- */
-@Composable
-fun PickInputMethodOnPhonePreference(
-    title: String,
-    summary: String,
-    showToast: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val context = LocalContext.current
-
-    PreferenceItem(
-        title = title,
-        summary = summary,
-        onClick = { PhonePicker.launchDirect(context, showToast, R.string.picker_toast_direct) },
         modifier = modifier,
     )
 }
