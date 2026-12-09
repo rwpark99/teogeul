@@ -1,9 +1,11 @@
 package io.github.lens0021.teogeul.ui
 
 import android.content.Context
+import android.app.ActivityOptions
 import android.content.Intent
 import android.provider.Settings
 import android.view.KeyEvent
+import android.view.Display
 import android.view.View
 import android.view.ViewTreeObserver
 import android.view.inputmethod.InputMethodManager
@@ -532,6 +534,36 @@ fun PickInputMethodPreference(
         onClick = {
             val inputMethodManager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             inputMethodManager.showInputMethodPicker()
+        },
+        modifier = modifier,
+    )
+}
+
+/**
+ * Samsung DeX 확장 화면에서는 선택 창에 삼성 키보드만 보이는 경우가 있어,
+ * 휴대폰(기본 디스플레이) 화면에서 선택 창을 띄우는 우회 버튼입니다.
+ */
+@Composable
+fun PickInputMethodOnPhonePreference(
+    title: String,
+    summary: String,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+
+    PreferenceItem(
+        title = title,
+        summary = summary,
+        onClick = {
+            val intent =
+                Intent(context, PickerOnPhoneActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                val options = ActivityOptions.makeBasic().setLaunchDisplayId(Display.DEFAULT_DISPLAY)
+                context.startActivity(intent, options.toBundle())
+            } catch (_: Exception) {
+                context.startActivity(intent)
+            }
         },
         modifier = modifier,
     )

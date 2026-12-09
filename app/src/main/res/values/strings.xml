@@ -12,6 +12,8 @@
 	<string name="preference_method_enabler_title">입력 방식 활성화 창 열기</string>
 	<string name="preference_method_enabler_summary">&#8216;터글&#8217;을 활성화해 주세요.</string>
 	<string name="preference_method_picker_title">입력 방식 선택 창 열기</string>
+	<string name="preference_method_picker_phone_title">휴대폰 화면에서 입력 방식 선택</string>
+	<string name="preference_method_picker_phone_summary">Samsung DeX 확장 화면에서 선택 창에 삼성 키보드만 보일 때 눌러 보세요. 선택 창이 휴대폰 화면에 나타납니다. DeX가 키보드를 삼성 키보드로 고정하는 경우에는 바뀌지 않을 수 있습니다.</string>
 
 	<!-- Keyboard Layouts - Hangul -->
 	<string name="preference_keyboard_dubul_standard">두벌식 표준</string>

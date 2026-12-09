@@ -1,4 +1,4 @@
-# rwpark99 수정판 변경 사항 (1.2.0-rw8)
+# rwpark99 수정판 변경 사항 (1.2.0-rw9)
 
 이 저장소는 [chaotic-ground/teogeul](https://github.com/chaotic-ground/teogeul) v1.2.0
 (Apache License 2.0)을 기반으로 한 수정판입니다. 원저작자 표기와 LICENSE는 그대로 유지합니다.
@@ -90,3 +90,14 @@ Microsoft SwiftKey 등 목록의 다음 항목으로 넘어가던 문제를 고�
 - 전환 조건: 옵션 켜짐 + 터글이 현재 입력기 + 물리 키보드 없음, 500ms 뒤 재확인(디바운스)
 - 화면 키보드 요청(onStartInputView) 시, 그리고 `InputDeviceListener`로 키보드가 분리될 때 위 검사 예약. 다시 연결되면 취소.
 - 단위 테스트: `ImeSwitchPolicyTest.kt`
+
+## 1.2.0-rw9
+
+Samsung DeX 확장 화면에서 터글 설정의 "입력 방식 선택 창 열기"를 누르면 삼성 키보드만 보이는 문제.
+
+- 조사 결과: AOSP의 입력 방식 선택 창은 디스플레이별로 목록을 거르지 않습니다
+  (`InputMethodSubtypeSwitchingController`에 디스플레이 조건 없음, 디스플레이는 창이 뜨는 위치만 결정).
+  DeX에서 삼성 키보드만 허용하는 것은 One UI(DeX)의 동작으로 보이며, 삼성 커뮤니티/XDA/Reddit에서도
+  Gboard·SwiftKey 등 다른 키보드가 DeX에서 막힌다는 보고가 있습니다. 터글 manifest/method.xml로 바꿀 수 있는 속성은 확인하지 못했습니다.
+- 우회 버튼 추가: "휴대폰 화면에서 입력 방식 선택" (`ui/PickerOnPhoneActivity.kt`)
+  투명 액티비티를 기본 디스플레이에 띄워 선택 창을 휴대폰 화면에서 호출합니다. 기기에서의 동작은 미확인(실험적).

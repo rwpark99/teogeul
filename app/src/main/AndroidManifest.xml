@@ -43,6 +43,12 @@
 				<category android:name="android.intent.category.DEFAULT" />
 			</intent-filter>
 		</activity>
+		<activity
+			android:name="io.github.lens0021.teogeul.ui.PickerOnPhoneActivity"
+			android:theme="@android:style/Theme.Translucent.NoTitleBar"
+			android:taskAffinity=""
+			android:excludeFromRecents="true"
+			android:exported="false" />
 	</application>
 
 </manifest>

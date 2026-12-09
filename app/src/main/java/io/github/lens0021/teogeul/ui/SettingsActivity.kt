@@ -121,6 +121,13 @@ fun SettingsMainScreen(
             )
         }
 
+        item {
+            PickInputMethodOnPhonePreference(
+                title = stringResource(R.string.preference_method_picker_phone_title),
+                summary = stringResource(R.string.preference_method_picker_phone_summary),
+            )
+        }
+
         item { HorizontalDivider() }
 
         item {
