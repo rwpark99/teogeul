@@ -3,6 +3,11 @@ package io.github.lens0021.teogeul.ui
 import android.content.Context
 import android.app.ActivityOptions
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.Display
@@ -534,6 +539,55 @@ fun PickInputMethodPreference(
         onClick = {
             val inputMethodManager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             inputMethodManager.showInputMethodPicker()
+        },
+        modifier = modifier,
+    )
+}
+
+/** 휴대폰으로 선택 알림을 보내는 버튼입니다. 알림 권한(Android 13+)이 없으면 요청합니다. */
+@Composable
+fun NotifyPickInputMethodPreference(
+    title: String,
+    summary: String,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+
+    fun sendOrExplain() {
+        if (PickerNotification.canPost(context)) {
+            PickerNotification.send(context)
+            Toast.makeText(context, R.string.picker_notification_sent, Toast.LENGTH_LONG).show()
+        } else {
+            Toast.makeText(context, R.string.picker_notification_permission_denied, Toast.LENGTH_LONG).show()
+            context.startActivity(
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+    }
+
+    val permissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                sendOrExplain()
+            } else {
+                Toast.makeText(context, R.string.picker_notification_permission_denied, Toast.LENGTH_LONG).show()
+            }
+        }
+
+    PreferenceItem(
+        title = title,
+        summary = summary,
+        onClick = {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                permissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                sendOrExplain()
+            }
         },
         modifier = modifier,
     )

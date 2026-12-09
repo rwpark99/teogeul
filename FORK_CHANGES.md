@@ -1,4 +1,4 @@
-# rwpark99 수정판 변경 사항 (1.2.0-rw9)
+# rwpark99 수정판 변경 사항 (1.2.0-rw10)
 
 이 저장소는 [chaotic-ground/teogeul](https://github.com/chaotic-ground/teogeul) v1.2.0
 (Apache License 2.0)을 기반으로 한 수정판입니다. 원저작자 표기와 LICENSE는 그대로 유지합니다.
@@ -101,3 +101,15 @@ Samsung DeX 확장 화면에서 터글 설정의 "입력 방식 선택 창 열�
   Gboard·SwiftKey 등 다른 키보드가 DeX에서 막힌다는 보고가 있습니다. 터글 manifest/method.xml로 바꿀 수 있는 속성은 확인하지 못했습니다.
 - 우회 버튼 추가: "휴대폰 화면에서 입력 방식 선택" (`ui/PickerOnPhoneActivity.kt`)
   투명 액티비티를 기본 디스플레이에 띄워 선택 창을 휴대폰 화면에서 호출합니다. 기기에서의 동작은 미확인(실험적).
+
+## 1.2.0-rw10
+
+rw9의 "휴대폰 화면에서 입력 방식 선택" 버튼은 세 번에 한 번 정도만 뜨고, 휴대폰 화면이 꺼져 있으면 반응이 없었습니다(기기 시험).
+
+- 새 버튼 "휴대폰으로 선택 알림 보내기 (추천)" (설정 화면 맨 위, `ui/PickerNotification.kt`)
+  - 중요도 높음 채널, 잠금화면 공개, 진동. Android 13+는 POST_NOTIFICATIONS 권한을 요청.
+  - 알림을 누르면 `PendingIntent.getActivity`로 투명 액티비티를 직접 열어(트램펄린 없음) 선택 창을 띄움.
+    기본 디스플레이(0)에서 열리도록 `ActivityOptions.setLaunchDisplayId(0)`를 지정. 누르면 알림은 사라짐.
+- `PickerOnPhoneActivity` 개선: 화면 켜기, 잠금이면 해제(`requestDismissKeyguard`) 뒤에 실행,
+  창이 포커스를 얻은 뒤 250ms 기다렸다가 호출, 아직 포커스가 남아 있으면 최대 3번까지 다시 시도(`input/PickerRetryPolicy.kt`).
+- 기존 rw9 버튼은 그대로 둠.

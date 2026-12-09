@@ -16,8 +16,8 @@ android {
 
         val versionString = "1.2.0" // x-release-please-version
         // rwpark99 fork: 한/영 전환 수정판 (upstream 1.2.0 기반)
-        val forkSuffix = "-rw9"
-        val forkBuild = 9
+        val forkSuffix = "-rw10"
+        val forkBuild = 10
         versionName = versionString + forkSuffix
 
         // Auto-calculate versionCode from versionName (e.g., 1.2.3 -> 10203), plus fork build

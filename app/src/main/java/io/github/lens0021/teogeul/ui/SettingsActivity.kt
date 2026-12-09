@@ -107,6 +107,16 @@ fun SettingsMainScreen(
             )
         }
 
+        // ===== Recommended: pick the IME on the phone via notification (DeX) =====
+        item {
+            NotifyPickInputMethodPreference(
+                title = stringResource(R.string.preference_method_picker_notify_title),
+                summary = stringResource(R.string.preference_method_picker_notify_summary),
+            )
+        }
+
+        item { HorizontalDivider() }
+
         // ===== Installation Section =====
         item {
             EnableInputMethodPreference(

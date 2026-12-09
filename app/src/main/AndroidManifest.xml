@@ -6,6 +6,8 @@
 	android:versionName="23080924">
 	<!-- Version Name: yyMM hhmm -->
 
+	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
 	<application
 		android:name=".Application"
 		android:icon="@mipmap/ic_launcher"
